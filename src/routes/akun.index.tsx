@@ -49,6 +49,12 @@ function Dashboard() {
               {t("Pusat bantuan", "Help center")}
             </Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link to="/akun/bug">{t("Laporkan bug", "Report a bug")}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/akun/fitur">{t("Voting fitur", "Feature voting")}</Link>
+          </Button>
         </div>
       </div>
       <div className="row mb-6 rounded-xl border p-4">

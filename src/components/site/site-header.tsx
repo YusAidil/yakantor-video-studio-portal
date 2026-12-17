@@ -60,6 +60,9 @@ export function SiteHeader() {
           <Link to="/galeri" className="nav-link">
             {t("Galeri", "Gallery")}
           </Link>
+          <Link to="/studio" className="nav-link">
+            Creative Hub
+          </Link>
           <Link to="/tentang" className="nav-link">
             {t("Tentang", "About")}
           </Link>
@@ -85,7 +88,14 @@ export function SiteHeader() {
           </Button>
           <Button asChild variant="outline" className="px-2.5 sm:px-4">
             <Link to={homeFor(user?.role ?? "guest")} onClick={() => setOpen(false)}>
-              {user ? "Dashboard" : t("Masuk", "Sign in")}
+              {user ? (
+                "Dashboard"
+              ) : (
+                <>
+                  {t("Masuk", "Sign in")}
+                  <span className="hidden sm:inline">/ Demo</span>
+                </>
+              )}
               <ArrowUpRight className="hidden sm:inline" />
             </Link>
           </Button>

@@ -1,8 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { dataSchema, monthly, published, saveItem, seed } from "@/lib/portal-data";
+import { dataSchema, monthly, published, saveItem, seed, toggleVote } from "@/lib/portal-data";
 import { report } from "@/lib/report";
 
 describe("portal demo", () => {
+  it("upgrades old stores without giving deleted or duplicate accounts votes", () => {
+    const { ideas, gallery, ...legacy } = seed("2026-12-17");
+    legacy.users = legacy.users.filter((row) => row.id !== "c1");
+    const data = dataSchema.parse(legacy);
+    expect(data.gallery).toEqual(gallery);
+    expect(data.ideas.some((row) => row.author === "c1" || row.voters.includes("c1"))).toBe(false);
+    expect(
+      dataSchema.parse({ ...legacy, ideas: [{ ...ideas[1]!, voters: ["c2", "c2", "admin"] }] })
+        .ideas[0]?.voters,
+    ).toEqual(["c2"]);
+  });
+  it("lets active clients withdraw a vote and prevents voting before approval or after closure", () => {
+    const { ideas, users } = seed("2026-12-17");
+    const idea = ideas[0]!,
+      client = users[1]!;
+    const voted = toggleVote(idea, client);
+    expect(voted.voters).toContain(client.id);
+    expect(toggleVote(voted, client)).toEqual(idea);
+    expect(toggleVote(idea, users[0]!)).toEqual(idea);
+    expect(toggleVote(idea, { ...client, active: false })).toEqual(idea);
+    for (const status of ["pending", "done", "rejected"] as const) {
+      const closed = { ...idea, status };
+      expect(toggleVote(closed, client)).toEqual(closed);
+    }
+  });
   it("keeps existing accounts and activity when loading a pre-Academy store", () => {
     const { home, ...previous } = seed("2026-12-17");
     previous.users = previous.users.map(({ review, ...user }) => user);

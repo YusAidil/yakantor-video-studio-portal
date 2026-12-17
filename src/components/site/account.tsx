@@ -1,6 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { Navigate } from "@tanstack/react-router";
-import { Eye, EyeOff } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  ClipboardCheck,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -166,48 +174,166 @@ export function AccountForm({
     </form>
   );
 }
-export function SignIn() {
+function DemoAccess() {
   const { t } = useI18n();
-  const { data, user, ready, signIn } = usePortal();
-  const [register, setRegister] = useState(false);
-  if (user) return <Navigate to={homeFor(user.role)} replace />;
-  function demo(id: string) {
-    if (!data.users.some((u) => u.id === id && u.active))
-      return void toast.error(
-        t("Akun demo tidak aktif atau telah dihapus.", "Demo account disabled or deleted."),
-      );
-    signIn(id);
-  }
+  const { data, ready, signIn } = usePortal();
+  const clients = data.users.filter((u) => u.role === "client").length;
+  const roles = [
+    {
+      id: "c0",
+      label: t("Masuk Demo Client", "Client demo login"),
+      description: t(
+        "Buat tiket, laporkan bug, dan pilih fitur.",
+        "Open tickets, report bugs and vote for features.",
+      ),
+      icon: UserRound,
+      color: "text-primary bg-primary/10",
+    },
+    {
+      id: "admin",
+      label: t("Masuk Demo Admin", "Admin demo login"),
+      description: t(
+        "Kelola client, balas tiket, dan lihat hasil voting.",
+        "Manage clients, reply to tickets and view votes.",
+      ),
+      icon: ShieldCheck,
+      color: "text-violet bg-violet/10",
+    },
+  ];
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <Panel className="stack shadow-xl">
-        <p className="eyebrow">YKANTOR Video Studio</p>
-        <h1 className="text-3xl font-bold">
-          {register
-            ? t("Daftar sebagai client", "Create a client account")
-            : t("Masuk ke portal", "Sign in to the portal")}
-        </h1>
-        <p className="muted">
+    <section className="min-w-0">
+      <h2 className="section-title">{t("Coba akun demo", "Try a demo account")}</h2>
+      <p className="muted mt-1">
+        {t(
+          "Pilih peran untuk langsung masuk tanpa kata sandi.",
+          "Choose a role to sign in without a password.",
+        )}
+      </p>
+      <div className="stack mt-5">
+        {roles.map(({ id, label, description, icon: Icon, color }) => {
+          const available = data.users.some((u) => u.id === id && u.active);
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-label={label}
+              disabled={!ready || !available}
+              onClick={() => signIn(id)}
+              className="group flex items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors hover:border-primary/60 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${color}`}>
+                <Icon size={21} />
+              </span>
+              <span className="min-w-0 grow">
+                <span className="block font-semibold">{label}</span>
+                <span className="muted mt-1 block">
+                  {available
+                    ? description
+                    : t(
+                        "Akun demo tidak aktif atau telah dihapus.",
+                        "Demo account disabled or deleted.",
+                      )}
+                </span>
+              </span>
+              <ArrowRight
+                size={18}
+                className="shrink-0 text-muted-foreground group-hover:text-primary"
+              />
+            </button>
+          );
+        })}
+      </div>
+      <details open className="group mt-4">
+        <summary className="flex list-none items-center gap-2 py-2 text-sm font-semibold text-primary">
+          <ClipboardCheck size={18} />
+          {t("Panduan pemeriksaan tugas", "Coursework checklist")}
+          <ChevronDown className="transition-transform group-open:rotate-180" size={16} />
+        </summary>
+        <dl className="mt-2 space-y-3 border-l-2 border-primary/40 pl-4 text-sm">
+          <div>
+            <dt className="font-semibold">
+              {t("1. Halaman Admin dan Client", "1. Admin and client areas")}
+            </dt>
+            <dd className="muted">
+              {t(
+                "Client masuk ke /akun dan hanya melihat tiket miliknya. Admin masuk ke /admin untuk menangani tiket semua client.",
+                "Clients open /akun and see only their tickets. Admins open /admin to handle tickets from all clients.",
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">
+              {t("2. Minimal tiga halaman per peran", "2. At least three pages per role")}
+            </dt>
+            <dd className="muted">
+              {t(
+                "Client: Dashboard, Unduhan saya, Pusat bantuan.",
+                "Client: Dashboard, My downloads, Help center.",
+              )}
+            </dd>
+            <dd className="muted">
+              {t(
+                "Admin: Dashboard, Client, Tiket bantuan.",
+                "Admin: Dashboard, Clients, Support tickets.",
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">
+              {t("3. Data mockup yang saling terhubung", "3. Shared mock data")}
+            </dt>
+            <dd className="muted">
+              {t(
+                `Saat ini ada ${clients} client, ${data.tickets.length} tiket, dan ${data.downloads.length} unduhan di browser ini.`,
+                `This browser currently holds ${clients} clients, ${data.tickets.length} tickets and ${data.downloads.length} downloads.`,
+              )}
+            </dd>
+          </div>
+        </dl>
+        <p className="muted mt-4 rounded-xl bg-primary/5 p-3">
           {t(
-            "Simulasi untuk tugas kuliah. Jangan gunakan email, kata sandi, atau data asli.",
-            "Coursework simulation. Do not use real email addresses, passwords or personal data.",
+            "Coba buat tiket di Pusat bantuan sebagai Client. Pilih Keluar, lalu masuk sebagai Admin di browser yang sama. Buka Tiket bantuan dan balas tiket tadi.",
+            "As a client, create a ticket in Help center. Sign out, then enter the admin demo in the same browser. Open Support tickets to reply.",
           )}
         </p>
-        <AccountForm key={String(register)} login={!register} register={register} />
-        <button className="py-1 text-sm text-primary" onClick={() => setRegister(!register)}>
-          {register
-            ? t("Sudah punya akun? Masuk", "Have an account? Sign in")
-            : t("Daftar akun client", "Register a client account")}
-        </button>
-        <div className="grid grid-cols-2 gap-3 border-t pt-5">
-          <Button variant="outline" disabled={!ready} onClick={() => demo("admin")}>
-            Demo Admin
-          </Button>
-          <Button variant="outline" disabled={!ready} onClick={() => demo("c0")}>
-            Demo Client
-          </Button>
-        </div>
-      </Panel>
+      </details>
+    </section>
+  );
+}
+
+export function SignIn() {
+  const { t } = useI18n();
+  const { user } = usePortal();
+  const [register, setRegister] = useState(false);
+  if (user) return <Navigate to={homeFor(user.role)} replace />;
+  return (
+    <div className="mx-auto max-w-lg px-4 py-8 md:max-w-5xl md:px-8 md:py-12">
+      <p className="eyebrow">YKANTOR Video Studio</p>
+      <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
+        {t("Masuk ke portal", "Sign in to the portal")}
+      </h1>
+      <div className="mt-7 grid items-start gap-6 md:grid-cols-2 md:gap-10">
+        <DemoAccess />
+        <Panel className="stack shadow-lg">
+          <h2 className="section-title">
+            {register
+              ? t("Daftar sebagai client", "Create a client account")
+              : t("Masuk dengan email", "Sign in with email")}
+          </h2>
+          <p className="muted">
+            {t(
+              "Simulasi tugas kuliah. Gunakan email dan kata sandi fiktif.",
+              "Coursework simulation. Use a fictitious email and password.",
+            )}
+          </p>
+          <AccountForm key={String(register)} login={!register} register={register} />
+          <button className="py-1 text-sm text-primary" onClick={() => setRegister(!register)}>
+            {register
+              ? t("Sudah punya akun? Masuk", "Have an account? Sign in")
+              : t("Daftar akun client", "Register a client account")}
+          </button>
+        </Panel>
+      </div>
     </div>
   );
 }

@@ -53,6 +53,7 @@ function Academy() {
       <div className="stack">
         {lessons.map((l, i) => {
           const done = completed.includes(l.id);
+          const sample = data.gallery.find((work) => work.lesson === l.id && work.published);
           return (
             <details
               id={l.id}
@@ -86,9 +87,11 @@ function Academy() {
                       : t("Tandai selesai", "Mark complete")}
                   </Button>
                 )}
-                <Link className="text-primary" to="/galeri" hash={l.id}>
-                  {t("Lihat contoh", "View example")} · {l.project} →
-                </Link>
+                {sample && (
+                  <Link className="text-primary" to="/galeri" hash={sample.id}>
+                    {t("Lihat contoh", "View example")} · {sample.title} →
+                  </Link>
+                )}
               </div>
             </details>
           );

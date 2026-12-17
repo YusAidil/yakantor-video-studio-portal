@@ -72,6 +72,16 @@ function Overview() {
           [t("Rating rata-rata", "Average rating"), avg],
         ]}
       />
+      <div className="actions mb-5 gap-5 text-sm text-primary">
+        <Link to="/admin/bug">
+          {t("Bug terbuka", "Open bugs")} · {open.filter((q) => q.bug).length}
+        </Link>
+        <Link to="/admin/fitur">
+          {t("Usulan menunggu", "Pending ideas")} ·{" "}
+          {data.ideas.filter((row) => row.status === "pending").length}
+        </Link>
+        <Link to="/admin/galeri">{t("Kelola galeri", "Manage gallery")} →</Link>
+      </div>
       <Panel className="mb-5">
         <div className="row">
           <h2 className="section-title">{t("Laporan aktivitas", "Activity report")}</h2>
@@ -178,7 +188,10 @@ function Overview() {
           {open.length ? (
             open.slice(0, 5).map((q) => (
               <p key={q.id} className="border-t py-4 text-sm">
-                {q.subject}
+                <Link className="hover:text-primary" to={q.bug ? "/admin/bug" : "/admin/tiket"}>
+                  {q.bug ? "Bug · " : ""}
+                  {q.subject}
+                </Link>
               </p>
             ))
           ) : (

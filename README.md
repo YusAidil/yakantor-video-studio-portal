@@ -39,8 +39,10 @@ bun run test
 | Administrator | `admin@ykantor.test` | `demo123` | `/admin` |
 | Client | `client@ykantor.test` | `demo123` | `/akun` |
 
-1. Di `/masuk`, gunakan **Demo Client**, simulasikan unduhan, lalu buat tiket bantuan.
-2. Keluar dan masuk sebagai **Demo Admin** di browser dan alamat yang sama. Periksa statistik, balas tiket, dan terbitkan rilis atau pengumuman.
+**Panduan pemeriksaan tugas** terbuka setiap kali halaman `/masuk` dibuka. Klik judulnya untuk menutup atau membuka kembali panduan. Kedua tombol demo dapat digunakan tanpa mengisi formulir email.
+
+1. Pilih **Masuk Demo Client**, simulasikan unduhan, lalu buat tiket di **Pusat bantuan**.
+2. Keluar dan pilih **Masuk Demo Admin** di browser dan alamat yang sama. Periksa statistik, balas tiket di **Tiket bantuan**, dan terbitkan rilis atau pengumuman.
 3. Masuk kembali sebagai client. Periksa balasan dan notifikasi, tandai dibaca, lalu muat ulang.
 4. Untuk memulai lagi, buka **Profil admin → Reset data demo** dan konfirmasi. Akun tambahan dan semua perubahan lokal akan dihapus.
 
@@ -55,10 +57,19 @@ bun run test
 URL lama `/bantuan` mengarah ke `/akun/bantuan`. Tombol EN/ID mengganti bahasa antarmuka.
 Pesan pengguna tidak diterjemahkan otomatis. Menu dashboard bisa dilipat di layar kecil.
 
+### Portal V3
+
+- `/studio` menampilkan tangkapan asli YKANTOR V2.8 dengan proyek kosong. `/tema` memiliki enam palet referensi JSON dan contoh gerak. `/prompt` merangkai instruksi untuk disalin, tanpa mengirim data ke AI.
+- Di `/galeri`, hanya **Edit Video — Cara Belajar** yang memiliki pembatas sebelum/sesudah. Geser dengan mouse, sentuhan, atau tombol panah. Kontrol di bawah video mengatur kedua lapisan, dengan audio hanya dari hasil akhir. **Lihat hasil saja** mengembalikan pemutar standar. **Ritme** dan **Orbit** selalu menampilkan video akhir tanpa pembatas.
+- `/admin/galeri` mengelola entri dari MP4 bawaan atau tautan HTTPS langsung. Video eksternal tanpa pasangan tetap memakai pemutar standar. Draf tidak muncul di galeri atau tautan kelas. Menghapus entri tidak menghapus file publik.
+- `/akun/bug` dan `/admin/bug` menggunakan percakapan tiket dengan versi, OS, langkah reproduksi, hasil harapan dan aktual. Pertanyaan biasa tetap di pusat bantuan. Statistik tiket mencakup kedua jenis laporan.
+- Di `/akun/fitur`, client mengusulkan fitur dan bisa memberi atau menarik satu suara per usulan terbuka. Di `/admin/fitur`, admin melihat peringkat dan menetapkan status. Usulan menunggu atau ditolak hanya terlihat oleh pengusul dan admin. Penghapusan client turut menghapus usulan dan suaranya.
+- Semua perubahan mengikuti penyimpanan lokal versi sebelumnya. Untuk demonstrasi, gunakan dua tab pada origin yang sama dengan akun client dan admin yang berbeda.
+
 ### Portal V2
 
 - Klik ikon matahari/bulan untuk berganti tema (`ykantor-theme`). Pilih **Tanya Moka** di beranda untuk membuka panduan interaktif berbasis pilihan, tanpa layanan AI eksternal.
-- `/academy` berisi tiga latihan produksi. Client bisa menandai kelas selesai dan memantau progres di dashboard. `/galeri` menampilkan tiga studi gerak yang bisa diputar dan dijeda.
+- `/academy` berisi tiga latihan produksi. Client bisa menandai kelas selesai dan memantau progres di dashboard. `/galeri` memutar tiga MP4 vertikal hasil render YKANTOR dari `public/galeri/`: **Cara Belajar** (8 detik, suntingan 1211.mp4 dengan Studio Canvas Pro + Core 2.1), **Ritme** (10 detik, tipografi), dan **Orbit** (12 detik, animasi paralaks). Video asli dan mesin render tetap di luar portal.
 - Di `/akun/ulasan`, client bisa mengirim satu rating dan ulasan, memperbarui, atau menghapusnya. Admin menerbitkan atau menyembunyikannya di `/admin/ulasan`. Edit mengembalikan ulasan ke status belum terbit.
 - Di `/admin/konten`, admin mengubah judul, sorotan, deskripsi dan FAQ dalam dua bahasa. Perubahan hanya berlaku di penyimpanan browser demo, bukan di situs semua pengunjung.
 - `/admin` menampilkan statistik keseluruhan dan laporan terpisah untuk periode hingga 12 bulan kalender. Tanggal awal dan akhir ikut dihitung (UTC). Ekspor PDF (`pdf-lib`) dan Excel (`write-excel-file`) memuat agregat bulanan pengguna baru, unduhan, dan tiket baru, tanpa detail akun.

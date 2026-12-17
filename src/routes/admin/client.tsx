@@ -34,6 +34,9 @@ function Clients() {
       users: data.users.filter((u) => u.id !== id),
       tickets: data.tickets.filter((o) => o.client !== id),
       downloads: data.downloads.filter((o) => o.client !== id),
+      ideas: data.ideas
+        .filter((idea) => idea.author !== id)
+        .map((idea) => ({ ...idea, voters: idea.voters.filter((voter) => voter !== id) })),
     });
     toast.success(t("Client dihapus.", "Client deleted."));
   }
@@ -114,8 +117,8 @@ function Clients() {
                     <Confirm
                       label={t("Hapus", "Delete")}
                       detail={t(
-                        `Hapus ${u.name} beserta riwayat unduhan dan tiket?`,
-                        `Delete ${u.name}, their downloads and tickets?`,
+                        `Hapus ${u.name} beserta unduhan, tiket, usulan, dan suaranya?`,
+                        `Delete ${u.name}, their downloads, tickets, suggestions and votes?`,
                       )}
                       action={() => remove(u.id)}
                     />

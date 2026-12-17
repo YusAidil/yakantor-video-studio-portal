@@ -10,13 +10,16 @@ import { useI18n } from "@/lib/i18n";
 import { Modal } from "./modal";
 import { PageHeader, Panel } from "./page";
 
-export function Tickets() {
+export function Tickets({ bugs = false }: { bugs?: boolean }) {
   const { data, user, save } = useAccount();
   const { tr, t, date } = useI18n();
   const admin = user.role === "admin";
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState("");
-  const visible = data.tickets.filter((row) => admin || row.client === user.id);
+  const visible = data.tickets.filter(
+    (row) => Boolean(row.bug) === bugs && (admin || row.client === user.id),
+  );
+  const createLabel = bugs ? t("Laporkan bug", "Report a bug") : t("Buat tiket", "New ticket");
   const ticket = visible.find((row) => row.id === selected);
   const rows = visible.filter((row) => filter === "all" || row.status === filter);
   const close = () => setSelected("");
@@ -39,11 +42,23 @@ export function Tickets() {
       e.currentTarget.reset();
     } else if (!admin) {
       const category = String(form.get("category")) as Ticket["category"];
+      const field = (key: string) => String(form.get(key) ?? "").trim();
+      const bug = bugs
+        ? {
+            version: field("version"),
+            os: field("os"),
+            steps: field("steps"),
+            expected: field("expected"),
+          }
+        : undefined;
+      if (bug && Object.values(bug).some((value) => !value))
+        return void toast.error(t("Lengkapi laporan bug.", "Complete the bug report."));
       update({
         id: crypto.randomUUID(),
         client: user.id,
         subject,
         category,
+        bug,
         status: "waiting",
         messages: [message],
       });
@@ -61,7 +76,13 @@ export function Tickets() {
     <>
       <PageHeader
         eyebrow={user.role}
-        title={admin ? t("Tiket bantuan", "Support tickets") : t("Pusat bantuan", "Help center")}
+        title={
+          bugs
+            ? t("Laporan bug", "Bug reports")
+            : admin
+              ? t("Tiket bantuan", "Support tickets")
+              : t("Pusat bantuan", "Help center")
+        }
       />
       <div className="row mb-5">
         <select
@@ -75,7 +96,7 @@ export function Tickets() {
         {!admin && (
           <Button onClick={() => setSelected("new")}>
             <Plus />
-            {t("Buat tiket", "New ticket")}
+            {createLabel}
           </Button>
         )}
       </div>
@@ -102,7 +123,7 @@ export function Tickets() {
         </ul>
       </Panel>
       {(ticket || selected === "new") && (
-        <Modal title={ticket?.subject ?? t("Buat tiket", "New ticket")} close={close}>
+        <Modal title={ticket?.subject ?? createLabel} close={close}>
           {ticket && (
             <>
               <div className="row">
@@ -126,6 +147,19 @@ export function Tickets() {
                   <span className="stamp">{tr(statuses[ticket.status])}</span>
                 )}
               </div>
+              {ticket.bug && (
+                <div className="stack rounded-xl border p-4 text-sm">
+                  <strong>
+                    {ticket.bug.version} · {ticket.bug.os}
+                  </strong>
+                  <p className="whitespace-pre-wrap">
+                    {t("Langkah reproduksi", "Steps to reproduce")}: {ticket.bug.steps}
+                  </p>
+                  <p>
+                    {t("Hasil yang diharapkan", "Expected result")}: {ticket.bug.expected}
+                  </p>
+                </div>
+              )}
               <ol className="stack">
                 {ticket.messages.map((m) => (
                   <li
@@ -159,10 +193,34 @@ export function Tickets() {
                     {t("Judul", "Subject")}
                     <Input name="subject" maxLength={120} required />
                   </label>
+                  {bugs && (
+                    <>
+                      <label className="field">
+                        {t("Versi aplikasi", "App version")}
+                        <Input required name="version" maxLength={40} placeholder="v2.8" />
+                      </label>
+                      <label className="field">
+                        {t("Sistem operasi", "Operating system")}
+                        <Input required name="os" maxLength={60} placeholder="Windows 11" />
+                      </label>
+                      <label className="field">
+                        {t("Langkah reproduksi", "Steps to reproduce")}
+                        <Textarea required name="steps" maxLength={1500} />
+                      </label>
+                      <label className="field">
+                        {t("Hasil yang diharapkan", "Expected result")}
+                        <Textarea required name="expected" maxLength={600} />
+                      </label>
+                    </>
+                  )}
                 </>
               )}
               <label className="field">
-                {ticket ? t("Balasan", "Reply") : t("Deskripsi", "Description")}
+                {ticket
+                  ? t("Balasan", "Reply")
+                  : bugs
+                    ? t("Hasil aktual", "Actual result")
+                    : t("Deskripsi", "Description")}
                 <Textarea required rows={4} maxLength={2000} name="body" />
               </label>
               <Button>

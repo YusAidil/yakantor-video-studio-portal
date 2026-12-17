@@ -5,6 +5,7 @@ type Lesson = {
   tool: string;
   title: L;
   project: string;
+  video: string;
   minutes: number;
   steps: L[];
 };
@@ -13,21 +14,22 @@ export const lessons: Lesson[] = [
   {
     id: "cut",
     tool: "Edit Video",
-    project: "Senja / 01",
+    project: "Cara Belajar",
+    video: "belajar",
     minutes: 8,
-    title: { id: "Potong klip mengikuti irama", en: "Cut footage to the beat" },
+    title: { id: "Sunting klip dengan Studio Canvas Pro", en: "Edit with Studio Canvas Pro" },
     steps: [
       {
-        id: "Siapkan tiga klip pendek dan musik yang boleh Anda gunakan. Buat proyek berdurasi enam detik.",
-        en: "Choose three short clips and music you have rights to use. Create a six-second project.",
+        id: "Pilih satu gagasan dari rekaman pembicara. Potong di akhir kalimat dan pertahankan suara aslinya.",
+        en: "Choose one idea from a talking-head clip. Cut at the end of the sentence and keep the original audio.",
       },
       {
-        id: "Tempatkan klip di detik 0, 2, dan 4. Potong bagian kosong sebelum gerakan pertama di setiap klip.",
-        en: "Place the clips at 0, 2 and 4 seconds. Trim the lead-in before the first movement in each clip.",
+        id: "Gunakan tema Studio Canvas Pro + Core 2.1. Atur bingkai vertikal dan jaga wajah pembicara tetap terlihat saat memperbesar gambar.",
+        en: "Use Studio Canvas Pro + Core 2.1. Frame vertically and keep the speaker in view when zooming in.",
       },
       {
-        id: "Putar preview dengan musik. Geser titik potong satu atau dua frame sampai pergantian gambar terasa pas dengan ketukan.",
-        en: "Preview with music. Nudge cuts by one or two frames until each image change lands on a beat.",
+        id: "Tampilkan kata kunci setiap kali topik berganti. Periksa kontras teks dan kesesuaian waktunya dengan suara.",
+        en: "Show keywords as the topic changes. Check contrast and timing against the speaker’s voice.",
       },
     ],
   },
@@ -35,6 +37,7 @@ export const lessons: Lesson[] = [
     id: "type",
     tool: "Motion Graphics",
     project: "Ritme",
+    video: "ritme",
     minutes: 10,
     title: { id: "Animasikan tipografi", en: "Animate typography" },
     steps: [
@@ -55,7 +58,8 @@ export const lessons: Lesson[] = [
   {
     id: "orbit",
     tool: "Animation Studio",
-    project: "Orbit / 03",
+    project: "Orbit",
+    video: "orbit",
     minutes: 12,
     title: { id: "Ciptakan kedalaman dengan paralaks", en: "Create depth with parallax" },
     steps: [

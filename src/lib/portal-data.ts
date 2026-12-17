@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lessons } from "./academy";
 
 export const REPO_URL = "https://github.com/YusAidil/ykantor";
 export const categories = {
@@ -92,16 +93,136 @@ const ticket = z.object({
   subject: text,
   category: z.enum(["install", "video", "render", "audio", "other"]),
   status: z.enum(["waiting", "progress", "done"]),
+  bug: z.object({ version: text, os: text, steps: text, expected: text }).optional(),
   messages: z.array(z.object({ id: text, admin: z.boolean(), body: text, date: day })).min(1),
 });
-export const dataSchema = z.object({
-  home: homepage.default(defaultHome),
-  users: z.array(userSchema),
-  releases: z.array(release),
-  announcements: z.array(announcement),
-  downloads: z.array(z.object({ id: text, client: text, version: text, date: day })),
-  tickets: z.array(ticket),
+export const phases = {
+  pending: { id: "Menunggu persetujuan", en: "Pending review" },
+  open: { id: "Disetujui", en: "Approved" },
+  planned: { id: "Direncanakan", en: "Planned" },
+  building: { id: "Dalam pengembangan", en: "In development" },
+  done: { id: "Selesai", en: "Completed" },
+  rejected: { id: "Ditolak", en: "Rejected" },
+};
+export const phaseSchema = z.enum(["pending", "open", "planned", "building", "done", "rejected"]);
+const ideaSchema = z.object({
+  id: text,
+  author: text,
+  title: localized,
+  body: localized,
+  status: phaseSchema,
+  voters: z.array(text),
+  update: z.object({ id: text, date: day, note: text }).optional(),
 });
+export type Idea = z.infer<typeof ideaSchema>;
+export function canVote(status: Idea["status"]) {
+  return status === "open" || status === "planned" || status === "building";
+}
+export function toggleVote(idea: Idea, user: User): Idea {
+  if (user.role !== "client" || !user.active || !canVote(idea.status)) return idea;
+  const voters = new Set(idea.voters);
+  if (voters.has(user.id)) voters.delete(user.id);
+  else voters.add(user.id);
+  return { ...idea, voters: [...voters] };
+}
+const sampleIdeas: Idea[] = [
+  {
+    id: "4k",
+    author: "c1",
+    title: { id: "Ekspor video 4K", en: "4K video export" },
+    body: {
+      id: "Tambahkan pilihan 2160p untuk layar besar.",
+      en: "Add a 2160p option for large displays.",
+    },
+    status: "planned",
+    voters: ["c1", "c2", "c4", "c5", "c7", "c8", "c10"],
+  },
+  {
+    id: "voice",
+    author: "c2",
+    title: { id: "Narasi suara AI", en: "AI narration" },
+    body: {
+      id: "Buat narasi dari naskah bahasa Indonesia.",
+      en: "Generate narration from an Indonesian script.",
+    },
+    status: "open",
+    voters: ["c1", "c2", "c4", "c7", "c8"],
+  },
+  {
+    id: "remove",
+    author: "c4",
+    title: { id: "Hapus latar otomatis", en: "Background removal" },
+    body: {
+      id: "Pisahkan karakter dari latar tanpa layar hijau.",
+      en: "Isolate a character without a green screen.",
+    },
+    status: "building",
+    voters: ["c2", "c4", "c5"],
+  },
+  {
+    id: "moka",
+    author: "c5",
+    title: { id: "Ekspresi baru Moka", en: "New Moka expressions" },
+    body: {
+      id: "Pilihan ekspresi saat Moka berbicara.",
+      en: "More expressions for Moka during dialogue.",
+    },
+    status: "pending",
+    voters: [],
+  },
+  {
+    id: "gif",
+    author: "c6",
+    title: { id: "Ekspor GIF", en: "GIF export" },
+    body: { id: "Simpan cuplikan pendek sebagai GIF.", en: "Save short clips as GIFs." },
+    status: "done",
+    voters: ["c1", "c6"],
+  },
+];
+export const gallerySource = z.union([
+  z.enum(["/galeri/belajar.mp4", "/galeri/ritme.mp4", "/galeri/orbit.mp4"]),
+  z.url({ protocol: /^https$/ }),
+]);
+const workSchema = z.object({
+  id: text,
+  title: text,
+  description: localized,
+  lesson: text,
+  src: gallerySource,
+  published: z.boolean(),
+});
+export type Work = z.infer<typeof workSchema>;
+export const initialWorks: Work[] = lessons.map((l) => ({
+  id: l.id,
+  title: l.project,
+  description: l.title,
+  lesson: l.id,
+  src: `/galeri/${l.video}.mp4`,
+  published: true,
+}));
+export const dataSchema = z
+  .object({
+    gallery: z.array(workSchema).default(initialWorks),
+    ideas: z.array(ideaSchema).default(sampleIdeas),
+    home: homepage.default(defaultHome),
+    users: z.array(userSchema),
+    releases: z.array(release),
+    announcements: z.array(announcement),
+    downloads: z.array(z.object({ id: text, client: text, version: text, date: day })),
+    tickets: z.array(ticket),
+  })
+  .transform((data) => {
+    const clients = new Set(data.users.filter((u) => u.role === "client").map((u) => u.id));
+    return {
+      ...data,
+      ideas: data.ideas
+        .filter((idea) => clients.has(idea.author))
+        .map((idea) => ({
+          ...idea,
+          voters: [...new Set(idea.voters)].filter((id) => clients.has(id)),
+        })),
+    };
+  });
 export type User = z.infer<typeof userSchema>;
 export type Review = z.infer<typeof reviewSchema>;
 export function reviews(users: User[]) {
@@ -341,6 +462,8 @@ export function seed(now: string): PortalData {
   });
   return {
     home: defaultHome,
+    gallery: initialWorks,
+    ideas: sampleIdeas,
     users: [
       {
         id: "admin",

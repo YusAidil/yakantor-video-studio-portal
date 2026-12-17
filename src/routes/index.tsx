@@ -316,6 +316,9 @@ function Home() {
           <Button asChild variant="outline">
             <Link to="/galeri">{t("Galeri karya", "Showcase")}</Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link to="/studio">Creative Hub</Link>
+          </Button>
         </div>
       </section>
       {!!visible.length && (

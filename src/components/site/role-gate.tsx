@@ -1,6 +1,9 @@
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
+  Bug,
+  Vote,
+  Film,
   BookOpen,
   PanelsTopLeft,
   Star,
@@ -72,6 +75,9 @@ export function RoleGate({ area }: { area: "admin" | "client" }) {
           ["/admin/client", Users, "Client"],
           ["/admin/kelola", Package, t("Rilis", "Releases")],
           ["/admin/tiket", MessagesSquare, t("Tiket bantuan", "Support tickets")],
+          ["/admin/bug", Bug, t("Laporan bug", "Bug reports")],
+          ["/admin/fitur", Vote, t("Hasil voting", "Voting results")],
+          ["/admin/galeri", Film, t("Kelola galeri", "Manage gallery")],
           ["/admin/pengumuman", Megaphone, t("Pengumuman", "Announcements")],
           ["/admin/konten", PanelsTopLeft, t("Konten situs", "Site content")],
           ["/admin/ulasan", Star, t("Ulasan", "Reviews")],
@@ -81,6 +87,8 @@ export function RoleGate({ area }: { area: "admin" | "client" }) {
           ["/akun", LayoutDashboard, "Dashboard"],
           ["/akun/unduhan", Download, t("Unduhan saya", "My downloads")],
           ["/akun/bantuan", MessagesSquare, t("Pusat bantuan", "Help center")],
+          ["/akun/bug", Bug, t("Laporan bug", "Bug reports")],
+          ["/akun/fitur", Vote, t("Voting fitur", "Feature voting")],
           ["/akun/notifikasi", Bell, t("Notifikasi", "Notifications")],
           ["/academy", BookOpen, "Academy"],
           ["/akun/ulasan", Star, t("Ulasan saya", "My review")],

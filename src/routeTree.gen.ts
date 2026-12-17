@@ -17,10 +17,16 @@ import { Route as BantuanRouteImport } from './routes/bantuan'
 import { Route as GaleriRouteImport } from './routes/galeri'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as PanduanRouteImport } from './routes/panduan'
+import { Route as PromptRouteImport } from './routes/prompt'
+import { Route as StudioRouteImport } from './routes/studio'
+import { Route as TemaRouteImport } from './routes/tema'
 import { Route as TentangRouteImport } from './routes/tentang'
 import { Route as UnduhanRouteImport } from './routes/unduhan'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminBugRouteImport } from './routes/admin.bug'
 import { Route as AdminClientRouteImport } from './routes/admin/client'
+import { Route as AdminFiturRouteImport } from './routes/admin.fitur'
+import { Route as AdminGaleriRouteImport } from './routes/admin.galeri'
 import { Route as AdminKelolaRouteImport } from './routes/admin.kelola'
 import { Route as AdminKontenRouteImport } from './routes/admin.konten'
 import { Route as AdminPengumumanRouteImport } from './routes/admin.pengumuman'
@@ -29,6 +35,8 @@ import { Route as AdminTiketRouteImport } from './routes/admin.tiket'
 import { Route as AdminUlasanRouteImport } from './routes/admin.ulasan'
 import { Route as AkunIndexRouteImport } from './routes/akun.index'
 import { Route as AkunBantuanRouteImport } from './routes/akun.bantuan'
+import { Route as AkunBugRouteImport } from './routes/akun.bug'
+import { Route as AkunFiturRouteImport } from './routes/akun.fitur'
 import { Route as AkunNotifikasiRouteImport } from './routes/akun.notifikasi'
 import { Route as AkunProfilRouteImport } from './routes/akun.profil'
 import { Route as AkunUlasanRouteImport } from './routes/akun.ulasan'
@@ -75,6 +83,21 @@ const PanduanRoute = PanduanRouteImport.update({
   path: '/panduan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PromptRoute = PromptRouteImport.update({
+  id: '/prompt',
+  path: '/prompt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TemaRoute = TemaRouteImport.update({
+  id: '/tema',
+  path: '/tema',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TentangRoute = TentangRouteImport.update({
   id: '/tentang',
   path: '/tentang',
@@ -90,9 +113,24 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBugRoute = AdminBugRouteImport.update({
+  id: '/bug',
+  path: '/bug',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminClientRoute = AdminClientRouteImport.update({
   id: '/client',
   path: '/client',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFiturRoute = AdminFiturRouteImport.update({
+  id: '/fitur',
+  path: '/fitur',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGaleriRoute = AdminGaleriRouteImport.update({
+  id: '/galeri',
+  path: '/galeri',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminKelolaRoute = AdminKelolaRouteImport.update({
@@ -135,6 +173,16 @@ const AkunBantuanRoute = AkunBantuanRouteImport.update({
   path: '/bantuan',
   getParentRoute: () => AkunRoute,
 } as any)
+const AkunBugRoute = AkunBugRouteImport.update({
+  id: '/bug',
+  path: '/bug',
+  getParentRoute: () => AkunRoute,
+} as any)
+const AkunFiturRoute = AkunFiturRouteImport.update({
+  id: '/fitur',
+  path: '/fitur',
+  getParentRoute: () => AkunRoute,
+} as any)
 const AkunNotifikasiRoute = AkunNotifikasiRouteImport.update({
   id: '/notifikasi',
   path: '/notifikasi',
@@ -170,9 +218,15 @@ export interface FileRoutesByFullPath {
   '/galeri': typeof GaleriRoute
   '/masuk': typeof MasukRoute
   '/panduan': typeof PanduanRoute
+  '/prompt': typeof PromptRoute
+  '/studio': typeof StudioRoute
+  '/tema': typeof TemaRoute
   '/tentang': typeof TentangRoute
   '/unduhan': typeof UnduhanRoute
+  '/admin/bug': typeof AdminBugRoute
   '/admin/client': typeof AdminClientRoute
+  '/admin/fitur': typeof AdminFiturRoute
+  '/admin/galeri': typeof AdminGaleriRoute
   '/admin/kelola': typeof AdminKelolaRoute
   '/admin/konten': typeof AdminKontenRoute
   '/admin/pengumuman': typeof AdminPengumumanRoute
@@ -180,6 +234,8 @@ export interface FileRoutesByFullPath {
   '/admin/tiket': typeof AdminTiketRoute
   '/admin/ulasan': typeof AdminUlasanRoute
   '/akun/bantuan': typeof AkunBantuanRoute
+  '/akun/bug': typeof AkunBugRoute
+  '/akun/fitur': typeof AkunFiturRoute
   '/akun/notifikasi': typeof AkunNotifikasiRoute
   '/akun/profil': typeof AkunProfilRoute
   '/akun/ulasan': typeof AkunUlasanRoute
@@ -195,9 +251,15 @@ export interface FileRoutesByTo {
   '/galeri': typeof GaleriRoute
   '/masuk': typeof MasukRoute
   '/panduan': typeof PanduanRoute
+  '/prompt': typeof PromptRoute
+  '/studio': typeof StudioRoute
+  '/tema': typeof TemaRoute
   '/tentang': typeof TentangRoute
   '/unduhan': typeof UnduhanRoute
+  '/admin/bug': typeof AdminBugRoute
   '/admin/client': typeof AdminClientRoute
+  '/admin/fitur': typeof AdminFiturRoute
+  '/admin/galeri': typeof AdminGaleriRoute
   '/admin/kelola': typeof AdminKelolaRoute
   '/admin/konten': typeof AdminKontenRoute
   '/admin/pengumuman': typeof AdminPengumumanRoute
@@ -205,6 +267,8 @@ export interface FileRoutesByTo {
   '/admin/tiket': typeof AdminTiketRoute
   '/admin/ulasan': typeof AdminUlasanRoute
   '/akun/bantuan': typeof AkunBantuanRoute
+  '/akun/bug': typeof AkunBugRoute
+  '/akun/fitur': typeof AkunFiturRoute
   '/akun/notifikasi': typeof AkunNotifikasiRoute
   '/akun/profil': typeof AkunProfilRoute
   '/akun/ulasan': typeof AkunUlasanRoute
@@ -223,9 +287,15 @@ export interface FileRoutesById {
   '/galeri': typeof GaleriRoute
   '/masuk': typeof MasukRoute
   '/panduan': typeof PanduanRoute
+  '/prompt': typeof PromptRoute
+  '/studio': typeof StudioRoute
+  '/tema': typeof TemaRoute
   '/tentang': typeof TentangRoute
   '/unduhan': typeof UnduhanRoute
+  '/admin/bug': typeof AdminBugRoute
   '/admin/client': typeof AdminClientRoute
+  '/admin/fitur': typeof AdminFiturRoute
+  '/admin/galeri': typeof AdminGaleriRoute
   '/admin/kelola': typeof AdminKelolaRoute
   '/admin/konten': typeof AdminKontenRoute
   '/admin/pengumuman': typeof AdminPengumumanRoute
@@ -233,6 +303,8 @@ export interface FileRoutesById {
   '/admin/tiket': typeof AdminTiketRoute
   '/admin/ulasan': typeof AdminUlasanRoute
   '/akun/bantuan': typeof AkunBantuanRoute
+  '/akun/bug': typeof AkunBugRoute
+  '/akun/fitur': typeof AkunFiturRoute
   '/akun/notifikasi': typeof AkunNotifikasiRoute
   '/akun/profil': typeof AkunProfilRoute
   '/akun/ulasan': typeof AkunUlasanRoute
@@ -252,9 +324,15 @@ export interface FileRouteTypes {
     | '/galeri'
     | '/masuk'
     | '/panduan'
+    | '/prompt'
+    | '/studio'
+    | '/tema'
     | '/tentang'
     | '/unduhan'
+    | '/admin/bug'
     | '/admin/client'
+    | '/admin/fitur'
+    | '/admin/galeri'
     | '/admin/kelola'
     | '/admin/konten'
     | '/admin/pengumuman'
@@ -262,6 +340,8 @@ export interface FileRouteTypes {
     | '/admin/tiket'
     | '/admin/ulasan'
     | '/akun/bantuan'
+    | '/akun/bug'
+    | '/akun/fitur'
     | '/akun/notifikasi'
     | '/akun/profil'
     | '/akun/ulasan'
@@ -277,9 +357,15 @@ export interface FileRouteTypes {
     | '/galeri'
     | '/masuk'
     | '/panduan'
+    | '/prompt'
+    | '/studio'
+    | '/tema'
     | '/tentang'
     | '/unduhan'
+    | '/admin/bug'
     | '/admin/client'
+    | '/admin/fitur'
+    | '/admin/galeri'
     | '/admin/kelola'
     | '/admin/konten'
     | '/admin/pengumuman'
@@ -287,6 +373,8 @@ export interface FileRouteTypes {
     | '/admin/tiket'
     | '/admin/ulasan'
     | '/akun/bantuan'
+    | '/akun/bug'
+    | '/akun/fitur'
     | '/akun/notifikasi'
     | '/akun/profil'
     | '/akun/ulasan'
@@ -304,9 +392,15 @@ export interface FileRouteTypes {
     | '/galeri'
     | '/masuk'
     | '/panduan'
+    | '/prompt'
+    | '/studio'
+    | '/tema'
     | '/tentang'
     | '/unduhan'
+    | '/admin/bug'
     | '/admin/client'
+    | '/admin/fitur'
+    | '/admin/galeri'
     | '/admin/kelola'
     | '/admin/konten'
     | '/admin/pengumuman'
@@ -314,6 +408,8 @@ export interface FileRouteTypes {
     | '/admin/tiket'
     | '/admin/ulasan'
     | '/akun/bantuan'
+    | '/akun/bug'
+    | '/akun/fitur'
     | '/akun/notifikasi'
     | '/akun/profil'
     | '/akun/ulasan'
@@ -332,6 +428,9 @@ export interface RootRouteChildren {
   GaleriRoute: typeof GaleriRoute
   MasukRoute: typeof MasukRoute
   PanduanRoute: typeof PanduanRoute
+  PromptRoute: typeof PromptRoute
+  StudioRoute: typeof StudioRoute
+  TemaRoute: typeof TemaRoute
   TentangRoute: typeof TentangRoute
   UnduhanRoute: typeof UnduhanRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -395,6 +494,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanduanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prompt': {
+      id: '/prompt'
+      path: '/prompt'
+      fullPath: '/prompt'
+      preLoaderRoute: typeof PromptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tema': {
+      id: '/tema'
+      path: '/tema'
+      fullPath: '/tema'
+      preLoaderRoute: typeof TemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tentang': {
       id: '/tentang'
       path: '/tentang'
@@ -416,11 +536,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/bug': {
+      id: '/admin/bug'
+      path: '/bug'
+      fullPath: '/admin/bug'
+      preLoaderRoute: typeof AdminBugRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/client': {
       id: '/admin/client'
       path: '/client'
       fullPath: '/admin/client'
       preLoaderRoute: typeof AdminClientRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fitur': {
+      id: '/admin/fitur'
+      path: '/fitur'
+      fullPath: '/admin/fitur'
+      preLoaderRoute: typeof AdminFiturRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/galeri': {
+      id: '/admin/galeri'
+      path: '/galeri'
+      fullPath: '/admin/galeri'
+      preLoaderRoute: typeof AdminGaleriRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/kelola': {
@@ -479,6 +620,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AkunBantuanRouteImport
       parentRoute: typeof AkunRoute
     }
+    '/akun/bug': {
+      id: '/akun/bug'
+      path: '/bug'
+      fullPath: '/akun/bug'
+      preLoaderRoute: typeof AkunBugRouteImport
+      parentRoute: typeof AkunRoute
+    }
+    '/akun/fitur': {
+      id: '/akun/fitur'
+      path: '/fitur'
+      fullPath: '/akun/fitur'
+      preLoaderRoute: typeof AkunFiturRouteImport
+      parentRoute: typeof AkunRoute
+    }
     '/akun/notifikasi': {
       id: '/akun/notifikasi'
       path: '/notifikasi'
@@ -518,7 +673,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminBugRoute: typeof AdminBugRoute
   AdminClientRoute: typeof AdminClientRoute
+  AdminFiturRoute: typeof AdminFiturRoute
+  AdminGaleriRoute: typeof AdminGaleriRoute
   AdminKelolaRoute: typeof AdminKelolaRoute
   AdminKontenRoute: typeof AdminKontenRoute
   AdminPengumumanRoute: typeof AdminPengumumanRoute
@@ -529,7 +687,10 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminBugRoute: AdminBugRoute,
   AdminClientRoute: AdminClientRoute,
+  AdminFiturRoute: AdminFiturRoute,
+  AdminGaleriRoute: AdminGaleriRoute,
   AdminKelolaRoute: AdminKelolaRoute,
   AdminKontenRoute: AdminKontenRoute,
   AdminPengumumanRoute: AdminPengumumanRoute,
@@ -543,6 +704,8 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface AkunRouteChildren {
   AkunBantuanRoute: typeof AkunBantuanRoute
+  AkunBugRoute: typeof AkunBugRoute
+  AkunFiturRoute: typeof AkunFiturRoute
   AkunNotifikasiRoute: typeof AkunNotifikasiRoute
   AkunProfilRoute: typeof AkunProfilRoute
   AkunUlasanRoute: typeof AkunUlasanRoute
@@ -552,6 +715,8 @@ interface AkunRouteChildren {
 
 const AkunRouteChildren: AkunRouteChildren = {
   AkunBantuanRoute: AkunBantuanRoute,
+  AkunBugRoute: AkunBugRoute,
+  AkunFiturRoute: AkunFiturRoute,
   AkunNotifikasiRoute: AkunNotifikasiRoute,
   AkunProfilRoute: AkunProfilRoute,
   AkunUlasanRoute: AkunUlasanRoute,
@@ -570,6 +735,9 @@ const rootRouteChildren: RootRouteChildren = {
   GaleriRoute: GaleriRoute,
   MasukRoute: MasukRoute,
   PanduanRoute: PanduanRoute,
+  PromptRoute: PromptRoute,
+  StudioRoute: StudioRoute,
+  TemaRoute: TemaRoute,
   TentangRoute: TentangRoute,
   UnduhanRoute: UnduhanRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

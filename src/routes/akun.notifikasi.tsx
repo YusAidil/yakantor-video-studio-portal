@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader, Panel } from "@/components/site/page";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/lib/portal-store";
-import { published } from "@/lib/portal-data";
+import { published, phases } from "@/lib/portal-data";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/akun/notifikasi")({ component: Notifications });
@@ -10,6 +10,19 @@ function Notifications() {
   const { data, user, save } = useAccount();
   const { t, tr, date } = useI18n();
   const items = [
+    ...data.ideas.flatMap((idea) =>
+      idea.update && (idea.author === user.id || idea.voters.includes(user.id))
+        ? [
+            {
+              id: idea.update.id,
+              date: idea.update.date,
+              title: tr(idea.title),
+              body: [tr(phases[idea.status]), idea.update.note].filter(Boolean).join(" · "),
+              to: "/akun/fitur" as const,
+            },
+          ]
+        : [],
+    ),
     ...data.tickets
       .filter((q) => q.client === user.id)
       .flatMap((q) =>
@@ -20,7 +33,7 @@ function Notifications() {
             title: `${t("Balasan", "Reply")} · ${q.subject}`,
             date: m.date,
             body: m.body,
-            to: "/akun/bantuan" as const,
+            to: q.bug ? ("/akun/bug" as const) : ("/akun/bantuan" as const),
           })),
       ),
     ...published(data.announcements).map((a) => ({

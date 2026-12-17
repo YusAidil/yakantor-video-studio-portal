@@ -16,6 +16,60 @@ export const statuses = {
 const text = z.string();
 const localized = z.object({ id: text, en: text });
 const day = z.iso.date();
+const reviewSchema = z.object({
+  stars: z.number().int().min(1).max(5),
+  message: text,
+  date: day,
+  published: z.boolean(),
+});
+const homepage = z.object({
+  title: localized,
+  accent: localized,
+  intro: localized,
+  faq: z.array(z.object({ id: text, question: localized, answer: localized })),
+});
+export const defaultHome: z.infer<typeof homepage> = {
+  title: { id: "Studio video", en: "A video studio" },
+  accent: { id: "di laptop Anda.", en: "on your laptop." },
+  intro: {
+    id: "Dari naskah pertama hingga MP4. Edit video, buat motion graphics, dan hidupkan animasi dengan bantuan AI. Render tetap di perangkat Anda.",
+    en: "From first script to MP4. Edit footage, design motion graphics and animate with AI assistance. Rendering stays on your device.",
+  },
+  faq: [
+    {
+      id: "local",
+      question: { id: "Apakah saya mengedit video di sini?", en: "Can I edit videos here?" },
+      answer: {
+        id: "Tidak. Portal ini menyediakan rilis, panduan, dan bantuan. Produksi berlangsung di laptop Anda.",
+        en: "No. This portal distributes releases, guides and support. Production happens on your laptop.",
+      },
+    },
+    {
+      id: "network",
+      question: { id: "Apakah saya harus selalu online?", en: "Do I always need internet?" },
+      answer: {
+        id: "Pemasangan awal dan layanan AI daring memerlukan koneksi. Render berjalan lokal setelah semua paket tersedia.",
+        en: "Initial installation and online AI services require internet. Rendering runs locally once dependencies are available.",
+      },
+    },
+    {
+      id: "downloads",
+      question: { id: "Mengapa unduhannya berupa simulasi?", en: "Why are downloads simulated?" },
+      answer: {
+        id: "Ini portal demonstrasi. Jika installer belum tersedia, tombol simulasi tidak mengambil file. Kunjungi GitHub resmi di halaman Unduhan untuk kode sumber.",
+        en: "This is a demo portal. Simulations do not retrieve files. Visit the official GitHub link under Downloads for source code.",
+      },
+    },
+    {
+      id: "help",
+      question: { id: "Bagaimana meminta bantuan?", en: "How can I get help?" },
+      answer: {
+        id: "Masuk sebagai client, buka Pusat bantuan, lalu buat tiket dengan versi dan kendala yang Anda temui.",
+        en: "Sign in as a client, open Help center and submit a ticket with your version and issue.",
+      },
+    },
+  ],
+};
 const userSchema = z.object({
   id: text,
   name: text,
@@ -25,6 +79,8 @@ const userSchema = z.object({
   active: z.boolean(),
   digest: text.optional(),
   read: z.array(text),
+  lessons: z.array(text).optional(),
+  review: reviewSchema.optional(),
 });
 const publication = z.object({ id: text, date: day, published: z.boolean(), body: localized });
 export const downloadUrl = z.union([z.literal(""), z.url({ protocol: /^https$/ })]);
@@ -39,6 +95,7 @@ const ticket = z.object({
   messages: z.array(z.object({ id: text, admin: z.boolean(), body: text, date: day })).min(1),
 });
 export const dataSchema = z.object({
+  home: homepage.default(defaultHome),
   users: z.array(userSchema),
   releases: z.array(release),
   announcements: z.array(announcement),
@@ -46,6 +103,14 @@ export const dataSchema = z.object({
   tickets: z.array(ticket),
 });
 export type User = z.infer<typeof userSchema>;
+export type Review = z.infer<typeof reviewSchema>;
+export function reviews(users: User[]) {
+  return users
+    .flatMap(({ id, name, review, role }) =>
+      role === "client" && review ? [{ id, name, ...review }] : [],
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
 export type Release = z.infer<typeof release>;
 export type Announcement = z.infer<typeof announcement>;
 export type Ticket = z.infer<typeof ticket>;
@@ -63,13 +128,24 @@ export function published<T extends { published: boolean; date: string }>(items:
 export function saveItem<T extends { id: string }>(list: T[], value: T) {
   return [value, ...list.filter((row) => row.id !== value.id)];
 }
-export function monthly(data: PortalData, now: string) {
-  return Array.from({ length: 6 }, (_, i) => {
-    const month = monthStart(now, i - 5).slice(0, 7);
+export function monthly(data: PortalData, now: string, start = monthStart(now, -5)) {
+  const first = new Date(start);
+  const last = new Date(now);
+  const length =
+    (last.getUTCFullYear() - first.getUTCFullYear()) * 12 +
+    last.getUTCMonth() -
+    first.getUTCMonth() +
+    1;
+  const included = (date: string) => date >= start && date <= now;
+  return Array.from({ length }, (_, i) => {
+    const month = monthStart(start, i).slice(0, 7);
     return {
       month,
-      downloads: data.downloads.filter((d) => d.date.startsWith(month)).length,
-      users: data.users.filter((u) => u.joined.startsWith(month)).length,
+      downloads: data.downloads.filter((d) => included(d.date) && d.date.startsWith(month)).length,
+      users: data.users.filter((u) => included(u.joined) && u.joined.startsWith(month)).length,
+      tickets: data.tickets.filter(
+        (q) => included(q.messages[0]!.date) && q.messages[0]!.date.startsWith(month),
+      ).length,
     };
   });
 }
@@ -209,6 +285,25 @@ export function seed(now: string): PortalData {
     email: i === 0 ? "client@ykantor.test" : `${name.toLowerCase().replace(" ", ".")}@example.com`,
     joined: month(Math.floor((i * 6) / names.length)),
   }));
+  clients[1]!.review = {
+    stars: 5,
+    date: month(5),
+    published: true,
+    message:
+      "Saya bisa mengecek transisi sebelum render. Waktu revisi video kelas jadi lebih singkat.",
+  };
+  clients[2]!.review = {
+    stars: 4,
+    date: month(5),
+    published: true,
+    message: "Latihan keyframe membantu saya membuat judul bergerak untuk video pertama.",
+  };
+  clients[4]!.review = {
+    stars: 4,
+    date: now,
+    published: false,
+    message: "Boleh tambahkan kelas tentang sinkronisasi musik dan narasi?",
+  };
   const releases = versions
     .map(([version, id, en], i) => ({
       id: `r${i}`,
@@ -245,6 +340,7 @@ export function seed(now: string): PortalData {
     return { id: `t${i}`, client: i === 2 ? "c0" : `c${i}`, category, status, subject, messages };
   });
   return {
+    home: defaultHome,
     users: [
       {
         id: "admin",

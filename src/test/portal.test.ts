@@ -1,7 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { dataSchema, monthly, published, saveItem, seed } from "@/lib/portal-data";
+import { report } from "@/lib/report";
 
 describe("portal demo", () => {
+  it("keeps existing accounts and activity when loading a pre-Academy store", () => {
+    const { home, ...previous } = seed("2026-12-17");
+    previous.users = previous.users.map(({ review, ...user }) => user);
+    previous.users[0]!.name = "Admin Lokal";
+    const upgraded = dataSchema.parse(previous);
+    expect(upgraded.home).toEqual(home);
+    expect(upgraded.users).toEqual(previous.users);
+    expect(upgraded.tickets).toEqual(previous.tickets);
+  });
+  it("counts only events inside both inclusive date boundaries, even across years", () => {
+    const data = seed("2027-01-17");
+    data.downloads = ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"].map((date, i) => ({
+      ...data.downloads[0]!,
+      date,
+      id: String(i),
+    }));
+    const result = report(data, "2026-12-31", "2027-01-01");
+    expect(result.points.map((p) => p.downloads)).toEqual([1, 1]);
+    expect(result.totals.downloads).toBe(2);
+    expect(result.totals.tickets).toBe(
+      data.tickets.filter((q) => q.messages[0]!.date === "2027-01-01").length,
+    );
+  });
   it("restores a coherent six-month dataset on the first day of a new year", () => {
     const now = "2027-01-01";
     const data = dataSchema.parse(JSON.parse(JSON.stringify(seed(now))));

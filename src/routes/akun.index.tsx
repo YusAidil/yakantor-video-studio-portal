@@ -6,6 +6,7 @@ import { PageHeader, Panel } from "@/components/site/page";
 import { useAccount } from "@/lib/portal-store";
 import { published } from "@/lib/portal-data";
 import { useI18n } from "@/lib/i18n";
+import { lessons } from "@/lib/academy";
 
 export const Route = createFileRoute("/akun/")({ component: Dashboard });
 function Dashboard() {
@@ -49,6 +50,15 @@ function Dashboard() {
             </Link>
           </Button>
         </div>
+      </div>
+      <div className="row mb-6 rounded-xl border p-4">
+        <Link to="/academy" className="font-semibold hover:text-primary">
+          Academy · {lessons.filter((l) => user.lessons?.includes(l.id)).length}/{lessons.length}{" "}
+          {t("kelas selesai", "lessons complete")} →
+        </Link>
+        <Link to="/akun/ulasan" className="text-primary">
+          {t("Ulasan saya", "My review")} →
+        </Link>
       </div>
       <div className="grid gap-5 xl:grid-cols-2">
         <Panel>

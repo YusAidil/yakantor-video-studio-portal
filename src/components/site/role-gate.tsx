@@ -1,6 +1,9 @@
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
+  BookOpen,
+  PanelsTopLeft,
+  Star,
   Download,
   LayoutDashboard,
   LogOut,
@@ -70,6 +73,8 @@ export function RoleGate({ area }: { area: "admin" | "client" }) {
           ["/admin/kelola", Package, t("Rilis", "Releases")],
           ["/admin/tiket", MessagesSquare, t("Tiket bantuan", "Support tickets")],
           ["/admin/pengumuman", Megaphone, t("Pengumuman", "Announcements")],
+          ["/admin/konten", PanelsTopLeft, t("Konten situs", "Site content")],
+          ["/admin/ulasan", Star, t("Ulasan", "Reviews")],
           ["/admin/profil", UserRound, t("Profil admin", "Admin profile")],
         ] as const)
       : ([
@@ -77,11 +82,13 @@ export function RoleGate({ area }: { area: "admin" | "client" }) {
           ["/akun/unduhan", Download, t("Unduhan saya", "My downloads")],
           ["/akun/bantuan", MessagesSquare, t("Pusat bantuan", "Help center")],
           ["/akun/notifikasi", Bell, t("Notifikasi", "Notifications")],
+          ["/academy", BookOpen, "Academy"],
+          ["/akun/ulasan", Star, t("Ulasan saya", "My review")],
           ["/akun/profil", UserRound, t("Profil saya", "My profile")],
         ] as const);
   return (
     <div className="mx-auto grid max-w-7xl items-start gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[218px_minmax(0,1fr)] lg:gap-9 lg:py-10">
-      <aside className="min-w-0 rounded-2xl border bg-card p-3 lg:sticky lg:top-24">
+      <aside className="min-w-0 rounded-2xl border bg-card p-3 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
         <div className="row px-2 lg:py-3">
           <span className="eyebrow">{area === "admin" ? "Administrator" : "Client"}</span>
           <Button

@@ -55,6 +55,15 @@ bun run test
 URL lama `/bantuan` mengarah ke `/akun/bantuan`. Tombol EN/ID mengganti bahasa antarmuka.
 Pesan pengguna tidak diterjemahkan otomatis. Menu dashboard bisa dilipat di layar kecil.
 
+### Portal V2
+
+- Klik ikon matahari/bulan untuk berganti tema (`ykantor-theme`). Pilih **Tanya Moka** di beranda untuk membuka panduan interaktif berbasis pilihan, tanpa layanan AI eksternal.
+- `/academy` berisi tiga latihan produksi. Client bisa menandai kelas selesai dan memantau progres di dashboard. `/galeri` menampilkan tiga studi gerak yang bisa diputar dan dijeda.
+- Di `/akun/ulasan`, client bisa mengirim satu rating dan ulasan, memperbarui, atau menghapusnya. Admin menerbitkan atau menyembunyikannya di `/admin/ulasan`. Edit mengembalikan ulasan ke status belum terbit.
+- Di `/admin/konten`, admin mengubah judul, sorotan, deskripsi dan FAQ dalam dua bahasa. Perubahan hanya berlaku di penyimpanan browser demo, bukan di situs semua pengunjung.
+- `/admin` menampilkan statistik keseluruhan dan laporan terpisah untuk periode hingga 12 bulan kalender. Tanggal awal dan akhir ikut dihitung (UTC). Ekspor PDF (`pdf-lib`) dan Excel (`write-excel-file`) memuat agregat bulanan pengguna baru, unduhan, dan tiket baru, tanpa detail akun.
+- Data versi pertama tetap terbaca tanpa reset. Ulasan contoh hanya dibuat untuk penyimpanan baru atau setelah reset.
+
 ## Data dan batasan
 
 - Awal demo: 20 client, 1 admin, 5 versi, 72 unduhan, 10 tiket, 5 pengumuman. Grafik enam bulan dihitung dari catatan demo. Pengguna aktif adalah akun yang diaktifkan, bukan jumlah orang online.

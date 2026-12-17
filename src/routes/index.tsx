@@ -8,13 +8,15 @@ import {
   Clapperboard,
   Download,
   Layers3,
+  MessageCircle,
   Plus,
   Scissors,
   Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { published } from "@/lib/portal-data";
+import { published, reviews } from "@/lib/portal-data";
+import { Modal } from "@/components/site/modal";
 import { usePortal } from "@/lib/portal-store";
 
 export const Route = createFileRoute("/")({
@@ -34,19 +36,25 @@ export const Route = createFileRoute("/")({
 function ProductDemo() {
   const { t } = useI18n();
   const [frame, setFrame] = useState(42);
+  const [guide, setGuide] = useState(false);
+  const { user } = usePortal();
   return (
-    <figure className="min-w-0 rounded-3xl border border-white/15 bg-card p-2.5 shadow-2xl sm:p-4">
+    <figure className="studio-demo">
       <figcaption className="row mb-3 px-1 text-xs font-medium text-muted-foreground">
         <span className="actions">
           <Clapperboard size={16} /> Moka.studio
         </span>
         <span className="text-[var(--chart-1)]">{t("Demo interaktif", "Interactive demo")}</span>
       </figcaption>
-      <div className="overflow-hidden rounded-2xl">
+      <button
+        type="button"
+        onClick={() => setGuide(true)}
+        className="relative block w-full overflow-hidden rounded-2xl"
+      >
         <img
           width="560"
           height="340"
-          className="w-full"
+          className="moka-preview w-full"
           src="/moka.svg"
           alt={t(
             "Moka, animator kucing berhoodie di meja kerjanya",
@@ -56,7 +64,62 @@ function ProductDemo() {
             transform: `scale(${1 + Math.abs(frame - 42) * 0.004}) translateX(${(frame - 42) * 0.1}%)`,
           }}
         />
-      </div>
+        <span className="actions absolute right-3 bottom-3 rounded-full bg-black/80 px-4 py-2 text-sm font-medium text-white">
+          <MessageCircle size={16} />
+          {t("Tanya Moka", "Ask Moka")}
+        </span>
+      </button>
+      {guide && (
+        <Modal title={t("Halo, saya Moka!", "Hi, I’m Moka!")} close={() => setGuide(false)}>
+          <p className="muted">
+            {t(
+              "Mau mulai dari mana? Pilih tujuan dan saya tunjukkan langkahnya.",
+              "Where would you like to start? Pick a goal and I’ll show you the way.",
+            )}
+          </p>
+          {(
+            [
+              [
+                "/panduan",
+                t("Pasang aplikasi", "Install the app"),
+                t(
+                  "Siapkan Node.js LTS dan pilih panduan sesuai sistem operasi.",
+                  "Prepare Node.js LTS and pick your operating system.",
+                ),
+              ],
+              [
+                "/academy",
+                t("Buat video pertama", "Make my first video"),
+                t(
+                  "Mulai dari latihan memotong klip pendek.",
+                  "Start with the short clip exercise.",
+                ),
+              ],
+              [
+                "/galeri",
+                t("Cari ide animasi", "Find animation ideas"),
+                t(
+                  "Putar karya contoh untuk melihat tekniknya.",
+                  "Play a sample project to see how it works.",
+                ),
+              ],
+              [
+                user?.role === "admin" ? "/admin/tiket" : user ? "/akun/bantuan" : "/masuk",
+                t("Butuh bantuan", "Get help"),
+                t("Buka tiket di dashboard setelah masuk.", "Sign in to access support tickets."),
+              ],
+            ] as const
+          ).map(([to, title, description]) => (
+            <Link to={to} key={to} className="rounded-xl border p-3 hover:border-primary">
+              <span className="row font-semibold">
+                {title}
+                <ArrowRight size={16} />
+              </span>
+              <span className="muted">{description}</span>
+            </Link>
+          ))}
+        </Modal>
+      )}
       <div className="row px-1 py-3 font-mono text-xs text-muted-foreground">
         <span>
           00:0{Math.floor(frame / 30)}:{String(frame % 30).padStart(2, "0")}
@@ -135,51 +198,20 @@ function Home() {
       ),
     ],
   ] as const;
-  const faq = [
-    [
-      t("Apakah saya mengedit video di sini?", "Can I edit videos here?"),
-      t(
-        "Tidak. Portal ini menyediakan rilis, panduan, dan bantuan. Produksi berlangsung di laptop Anda.",
-        "No. This portal distributes releases, guides and support. Production happens on your laptop.",
-      ),
-    ],
-    [
-      t("Apakah saya harus selalu online?", "Do I always need internet?"),
-      t(
-        "Pemasangan awal dan layanan AI daring memerlukan koneksi. Render berjalan lokal setelah semua paket tersedia.",
-        "Initial installation and online AI services require internet. Rendering runs locally once dependencies are available.",
-      ),
-    ],
-    [
-      t("Mengapa unduhannya berupa simulasi?", "Why are downloads simulated?"),
-      t(
-        "Ini portal demonstrasi. Jika installer belum tersedia, tombol simulasi tidak mengambil file. Kunjungi GitHub resmi di halaman Unduhan untuk kode sumber.",
-        "This is a demo portal. Simulations do not retrieve files. Visit the official GitHub link under Downloads for source code.",
-      ),
-    ],
-    [
-      t("Bagaimana meminta bantuan?", "How can I get help?"),
-      t(
-        "Masuk sebagai client, buka Pusat bantuan, lalu buat tiket dengan versi dan kendala yang Anda temui.",
-        "Sign in as a client, open Help center and submit a ticket with your version and issue.",
-      ),
-    ],
-  ];
+  const { home } = data;
+  const visible = reviews(data.users).filter((r) => r.published);
   return (
     <div className="mx-auto max-w-7xl px-5 sm:px-6">
       <section className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
         <div>
           <p className="eyebrow mb-6">YKANTOR Video Studio</p>
           <h1 className="font-display text-[clamp(2.75rem,5.5vw,5rem)] leading-[1.04] font-bold tracking-[-.055em]">
-            {t("Studio video", "A video studio")}
+            {tr(home.title)}
             <br />
-            <span className="text-primary">{t("di laptop Anda.", "on your laptop.")}</span>
+            <span className="text-primary">{tr(home.accent)}</span>
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-            {t(
-              "Dari naskah pertama hingga MP4. Edit video, buat motion graphics, dan hidupkan animasi dengan bantuan AI. Render tetap di perangkat Anda.",
-              "From first script to MP4. Edit footage, design motion graphics and animate with AI assistance. Rendering stays on your device.",
-            )}
+            {tr(home.intro)}
           </p>
           <div className="actions mt-8 gap-3">
             <Button size="lg" className="h-12 px-5 font-semibold" asChild>
@@ -201,7 +233,9 @@ function Home() {
             </p>
           )}
         </div>
-        <ProductDemo />
+        <div className="studio-grid min-w-0 rounded-3xl p-1 sm:p-4">
+          <ProductDemo />
+        </div>
       </section>
       <section id="fitur" className="grid gap-8 border-y py-12 md:grid-cols-3 md:gap-12">
         {tools.map(([Icon, title, body], i) => (
@@ -265,20 +299,59 @@ function Home() {
           </Button>
         </section>
       )}
-      <section className="mx-auto max-w-3xl py-16">
-        <h2 className="mb-6 text-3xl font-bold">
-          {t("Pertanyaan umum", "Frequently asked questions")}
-        </h2>
-        {faq.map(([q, a]) => (
-          <details key={q} className="group border-t py-5">
-            <summary className="flex list-none items-center justify-between gap-3 font-semibold">
-              {q}
-              <Plus className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" />
-            </summary>
-            <p className="mt-3 leading-relaxed text-muted-foreground">{a}</p>
-          </details>
-        ))}
+      <section className="row my-12 gap-6 rounded-3xl border bg-violet/10 p-6 sm:p-9">
+        <div>
+          <p className="eyebrow">YKANTOR Academy</p>
+          <h2 className="mt-3 text-3xl font-bold">
+            {t("Belajar lewat proyek kecil", "Learn with small projects")}
+          </h2>
+        </div>
+        <div className="actions">
+          <Button asChild>
+            <Link to="/academy">
+              {t("Buka kelas", "Explore classes")}
+              <ArrowRight />
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/galeri">{t("Galeri karya", "Showcase")}</Link>
+          </Button>
+        </div>
       </section>
+      {!!visible.length && (
+        <section>
+          <h2 className="mb-5 text-2xl font-bold">{t("Ulasan kreator", "Creator reviews")}</h2>
+          <div className="grid gap-5 md:grid-cols-2">
+            {visible.slice(0, 4).map((r) => (
+              <figure className="rounded-2xl border bg-card p-6" key={r.id}>
+                <figcaption className="row font-semibold">
+                  {r.name}
+                  <span className="text-primary" aria-label={`${r.stars}/5`}>
+                    {"★".repeat(r.stars)}
+                  </span>
+                </figcaption>
+                <blockquote className="mt-3 text-muted-foreground">{r.message}</blockquote>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+      {!!home.faq.length && (
+        <section className="mx-auto max-w-3xl py-16">
+          <h2 className="mb-6 text-3xl font-bold">
+            {t("Pertanyaan umum", "Frequently asked questions")}
+          </h2>
+          {home.faq.map(({ id, question, answer }) => (
+            <details key={id} className="group border-t py-5">
+              <summary className="flex list-none items-center justify-between gap-3 font-semibold">
+                {tr(question)}
+                <Plus className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" />
+              </summary>
+              <p className="mt-3 leading-relaxed text-muted-foreground">{tr(answer)}</p>
+            </details>
+          ))}
+        </section>
+      )}
     </div>
   );
 }

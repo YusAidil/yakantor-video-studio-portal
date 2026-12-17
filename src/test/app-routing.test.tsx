@@ -14,4 +14,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it("keeps the existing client management URL under the admin layout", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/admin/client").map((route) => route.routeId)).toEqual([
+      rootRouteId,
+      "/admin",
+      "/admin/client",
+    ]);
+  });
 });

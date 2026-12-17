@@ -1,53 +1,122 @@
-import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-
+import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  Bell,
+  Download,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Menu,
+  MessagesSquare,
+  Package,
+  UserRound,
+  Users,
+  X,
+} from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useAuthActions } from "@/hooks/use-auth-actions";
-import { useRole } from "@/hooks/use-role";
 import { canOpen, homeFor } from "@/lib/access";
+import { usePortal } from "@/lib/portal-store";
 import { useI18n } from "@/lib/i18n";
 
-// Shows a page only once the server confirmed the visitor's account type allows it.
-export function RoleGate({ area, children }: { area: "client" | "admin"; children: ReactNode }) {
-  const { role, failed, refetch } = useRole();
-  const { tr } = useI18n();
-  const auth = useAuthActions();
-
-  if (role && canOpen(role, area)) return <>{children}</>;
-
-  let title = tr({ id: "Memeriksa akun…", en: "Checking your account…" });
-  let text = "";
-  let action: ReactNode = null;
-
-  if (failed) {
-    title = tr({ id: "Akun tidak bisa diperiksa", en: "Your account could not be checked" });
-    text = tr({ id: "Coba lagi sebentar lagi.", en: "Please try again in a moment." });
-    action = <Button onClick={() => void refetch()}>{tr({ id: "Coba lagi", en: "Try again" })}</Button>;
-  } else if (role === "guest") {
-    title = tr({ id: "Masuk untuk membuka halaman ini", en: "Sign in to open this page" });
-    text = tr({
-      id: "Halaman ini hanya untuk pengguna yang sudah masuk.",
-      en: "This page is only for signed-in users.",
-    });
-    action = <Button onClick={auth.signIn}>{tr({ id: "Masuk", en: "Sign in" })}</Button>;
-  } else if (role) {
-    title =
-      area === "admin"
-        ? tr({ id: "Halaman ini khusus admin", en: "This page is for admins only" })
-        : tr({ id: "Halaman ini khusus client", en: "This page is for clients only" });
-    text = tr({ id: "Akun Anda tidak punya akses ke sini.", en: "Your account has no access here." });
-    action = (
-      <Button asChild>
-        <Link to={homeFor(role)}>{tr({ id: "Ke halaman saya", en: "Go to my page" })}</Link>
-      </Button>
-    );
-  }
-
+export function Logout() {
+  const { signIn } = usePortal();
+  const navigate = useNavigate();
+  const { t } = useI18n();
   return (
-    <div className="mx-auto max-w-md px-4 py-24 text-center">
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      {text ? <p className="mt-2 text-muted-foreground">{text}</p> : null}
-      {action ? <div className="mt-6">{action}</div> : null}
+    <Button
+      variant="ghost"
+      onClick={() => {
+        signIn(null);
+        void navigate({ to: "/masuk", replace: true });
+      }}
+    >
+      <LogOut />
+      {t("Keluar", "Sign out")}
+    </Button>
+  );
+}
+export function RoleGate({ area }: { area: "admin" | "client" }) {
+  const { user, ready } = usePortal();
+  const { t } = useI18n();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [menu, setMenu] = useState<string | null>(null);
+  const open = menu === pathname;
+  if (!ready)
+    return (
+      <p role="status" className="mx-auto max-w-lg animate-pulse p-12">
+        {t("Memeriksa akun…", "Checking account…")}
+      </p>
+    );
+  if (!user || !canOpen(user.role, area))
+    return (
+      <div className="mx-auto max-w-lg px-5 py-24 text-center">
+        <h1 className="mb-5 text-2xl">
+          {user
+            ? t("Halaman ini untuk peran lain.", "This page is for a different role.")
+            : t("Masuk untuk membuka halaman ini", "Sign in to open this page")}
+        </h1>
+        <Button asChild>
+          <Link to={homeFor(user?.role ?? "guest")}>
+            {user ? "Dashboard" : t("Masuk", "Sign in")}
+          </Link>
+        </Button>
+      </div>
+    );
+  const links =
+    area === "admin"
+      ? ([
+          ["/admin", LayoutDashboard, "Dashboard"],
+          ["/admin/client", Users, "Client"],
+          ["/admin/kelola", Package, t("Rilis", "Releases")],
+          ["/admin/tiket", MessagesSquare, t("Tiket bantuan", "Support tickets")],
+          ["/admin/pengumuman", Megaphone, t("Pengumuman", "Announcements")],
+          ["/admin/profil", UserRound, t("Profil admin", "Admin profile")],
+        ] as const)
+      : ([
+          ["/akun", LayoutDashboard, "Dashboard"],
+          ["/akun/unduhan", Download, t("Unduhan saya", "My downloads")],
+          ["/akun/bantuan", MessagesSquare, t("Pusat bantuan", "Help center")],
+          ["/akun/notifikasi", Bell, t("Notifikasi", "Notifications")],
+          ["/akun/profil", UserRound, t("Profil saya", "My profile")],
+        ] as const);
+  return (
+    <div className="mx-auto grid max-w-7xl items-start gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[218px_minmax(0,1fr)] lg:gap-9 lg:py-10">
+      <aside className="min-w-0 rounded-2xl border bg-card p-3 lg:sticky lg:top-24">
+        <div className="row px-2 lg:py-3">
+          <span className="eyebrow">{area === "admin" ? "Administrator" : "Client"}</span>
+          <Button
+            variant="outline"
+            className="lg:hidden"
+            aria-expanded={open}
+            onClick={() => setMenu(open ? null : pathname)}
+          >
+            {open ? <X /> : <Menu />}Menu
+          </Button>
+        </div>
+        <div className={`${open ? "block" : "hidden"} mt-3 lg:block`}>
+          <nav>
+            {links.map(([to, Icon, label]) => (
+              <Link
+                className="nav-link dash-link"
+                key={to}
+                to={to}
+                activeOptions={{ exact: true }}
+                onClick={() => setMenu(null)}
+              >
+                <Icon size={18} />
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-6 border-t pt-4">
+            <p className="truncate px-4 font-semibold">{user.name}</p>
+            <Logout />
+          </div>
+        </div>
+      </aside>
+      <div className="min-w-0 pb-10" key={user.id}>
+        <Outlet />
+      </div>
     </div>
   );
 }

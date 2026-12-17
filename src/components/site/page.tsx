@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 
-export function PageHeader({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  intro,
+}: {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+}) {
   return (
     <div className="mb-8">
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">{eyebrow}</p>
@@ -15,5 +23,9 @@ export function Page({ children }: { children: ReactNode }) {
 }
 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-border bg-card p-5 sm:p-6 ${className}`}>{children}</section>;
+  return (
+    <section className={`rounded-2xl border border-border bg-card p-5 sm:p-6 ${className}`}>
+      {children}
+    </section>
+  );
 }

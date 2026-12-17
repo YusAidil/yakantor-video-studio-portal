@@ -11,7 +11,10 @@ export function useAuthActions() {
   const { lang, tr } = useI18n();
   const options = { callbackURL: "/masuk", errorCallbackURL: "/masuk", locale: lang };
   const failed = (message?: string) => {
-    toast.error(message || tr({ id: "Tidak berhasil. Coba lagi.", en: "That did not work. Please try again." }));
+    toast.error(
+      message ||
+        tr({ id: "Tidak berhasil. Coba lagi.", en: "That did not work. Please try again." }),
+    );
   };
   const done = ({ error }: { error?: { message?: string } | null }) => {
     if (error) failed(error.message);

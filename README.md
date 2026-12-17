@@ -1,30 +1,89 @@
-# Customer Cove Compass
+# YKANTOR Video Studio Portal
 
-sebelum buat kita diskusi dulu
+Portal pendamping [YKANTOR](https://github.com/YusAidil/ykantor) karya Yus Aidil.
+Tujuannya adalah memusatkan distribusi versi, panduan, manajemen pengguna, dan bantuan.
+Edit video, Motion Graphics, Animation Studio, Remotion dan Whisper tetap berjalan di aplikasi
+lokal. Ilustrasi Moka dan timeline di beranda hanya demonstrasi antarmuka.
 
-harus ada halaman admin/client
+> **Khusus tugas kuliah.** Autentikasi, hak akses dan data bisnis disimulasikan di browser.
+> Gunakan identitas dan kata sandi fiktif. Semua pengunjung demo dapat menggunakan tombol admin.
+> Jangan gunakan untuk data asli.
 
-minimal 3 halaman
+## Menjalankan proyek
 
-punya data mockup
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/930bed62-e354-4b3d-8441-4fadb9c3e7af).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Gunakan Git, Node.js 22.12+ dan Bun yang mendukung `bun.lock`. Untuk instalasi baru:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/YusAidil/customer-cove-compass.git
+cd customer-cove-compass
+bun install --frozen-lockfile
+bun run dev
 ```
+
+Buka alamat localhost yang ditampilkan Vite. Bila Bun belum ada di PATH, gunakan
+`npx --yes bun install --frozen-lockfile` dan `npx --yes bun run dev`.
+Gunakan localhost atau HTTPS agar Web Crypto tersedia untuk registrasi.
+Demo tidak memerlukan akun cloud, API berbayar, atau koneksi ke aplikasi desktop.
+
+```sh
+bun run build
+bun x tsc --noEmit
+bun run lint
+bun run test
+```
+
+## Akun dan alur presentasi
+
+| Peran | Email | Kata sandi | Halaman awal |
+| --- | --- | --- | --- |
+| Administrator | `admin@ykantor.test` | `demo123` | `/admin` |
+| Client | `client@ykantor.test` | `demo123` | `/akun` |
+
+1. Di `/masuk`, gunakan **Demo Client**, simulasikan unduhan, lalu buat tiket bantuan.
+2. Keluar dan masuk sebagai **Demo Admin** di browser dan alamat yang sama. Periksa statistik, balas tiket, dan terbitkan rilis atau pengumuman.
+3. Masuk kembali sebagai client. Periksa balasan dan notifikasi, tandai dibaca, lalu muat ulang.
+4. Untuk memulai lagi, buka **Profil admin → Reset data demo** dan konfirmasi. Akun tambahan dan semua perubahan lokal akan dihapus.
+
+## Halaman
+
+| Area | URL dan fitur |
+| --- | --- |
+| Publik | `/` beranda dan FAQ, `/unduhan` rilis, `/panduan` petunjuk, `/tentang` pengembang, `/masuk` login dan registrasi client |
+| Client | `/akun` ringkasan, `/akun/unduhan` riwayat, `/akun/bantuan` percakapan tiket, `/akun/notifikasi` berita dan balasan, `/akun/profil` edit akun dan keluar |
+| Administrator | `/admin` statistik dan grafik, `/admin/client` pencarian, filter, halaman tabel, tambah/edit/nonaktifkan/hapus, `/admin/kelola` rilis, `/admin/tiket` balasan dan status, `/admin/pengumuman` publikasi, `/admin/profil` profil dan reset |
+
+URL lama `/bantuan` mengarah ke `/akun/bantuan`. Tombol EN/ID mengganti bahasa antarmuka.
+Pesan pengguna tidak diterjemahkan otomatis. Menu dashboard bisa dilipat di layar kecil.
+
+## Data dan batasan
+
+- Awal demo: 20 client, 1 admin, 5 versi, 72 unduhan, 10 tiket, 5 pengumuman. Grafik enam bulan dihitung dari catatan demo. Pengguna aktif adalah akun yang diaktifkan, bukan jumlah orang online.
+- Data disimpan di `localStorage` (`ykantor-demo-v1`), bahasa di `ykantor-lang`, dan sesi per tab di `sessionStorage` (`ykantor-user`). Gunakan browser, profil dan alamat yang sama untuk melihat perubahan antarperan. Localhost, preview Lovable dan situs terbit tidak berbagi data.
+- Registrasi hanya membuat client. Akun baru menyimpan hasil derivasi kata sandi lokal. Penghapusan client juga menghapus tiket dan riwayat unduhannya. Nonaktifkan jika riwayat perlu dipertahankan.
+- Rilis dan pengumuman draf hanya terlihat oleh admin. Rilis terbit diurutkan berdasarkan tanggal. Tanpa URL, tindakan unduh hanya menyimulasikan unduhan. Tautan HTTPS yang dimasukkan admin harus diverifikasi sendiri. Riwayat mencatat tindakan client, bukan keberhasilan transfer file.
+
+## Teknologi dan struktur
+
+React 19, TypeScript, TanStack Start/Router, Vite, Nitro, Tailwind CSS v4, Radix/shadcn,
+Lucide, Sonner, Zod, Recharts, Vitest. Konfigurasi Lovable, integrasi dan skema lama dipertahankan;
+formulir demo tidak memanggil autentikasi cloud.
+
+| Lokasi | Isi |
+| --- | --- |
+| `src/routes/` | Rute publik, layout, halaman admin dan client |
+| `src/components/site/` | Navigasi, formulir, modal, aktivitas, unduhan, tiket dan publikasi |
+| `src/components/ui/` | Komponen dasar antarmuka |
+| `src/lib/` | Data, validasi, penyimpanan, bahasa dan aturan akses |
+| `src/test/` | Tes data, akses dan routing |
+| `public/` | Ikon dan ilustrasi SVG |
+
+Jangan ubah `src/routeTree.gen.ts` secara manual. Jalankan Vite untuk membuatnya kembali.
+Nama `admin.client.tsx` diperlakukan sebagai modul khusus browser oleh TanStack Start;
+gunakan `src/routes/admin/client.tsx` untuk mempertahankan `/admin/client` saat SSR.
+
+## Sinkronisasi dan publikasi Lovable
+
+1. Periksa `git status`, perubahan dan hasil pengujian. Jangan sertakan rahasia, perubahan `.env`, cache, hasil build, atau `node_modules`. Jangan menulis ulang riwayat Git.
+2. Setelah tinjauan dan persetujuan, masukkan perubahan ke branch `main` pada `YusAidil/customer-cove-compass`. Jika menggunakan pull request, tunggu sampai digabungkan. Perubahan yang hanya lokal tidak masuk ke Lovable.
+3. Buka [proyek Lovable](https://lovable.dev/projects/930bed62-e354-4b3d-8441-4fadb9c3e7af). Periksa tautan GitHub dan branch, tunggu sinkronisasi, kemudian uji preview, login demo dan refresh langsung `/admin/client` dan `/akun/bantuan`.
+4. Klik **Publish**, periksa alamat dan akses situs, lalu **Publish** atau **Publish changes**. Uji kembali URL publik. Sinkronisasi Git tidak otomatis menerbitkan perubahan.

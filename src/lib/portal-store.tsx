@@ -1,78 +1,132 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { dataSchema, seed, today, type PortalData, type User } from "./portal-data";
+import { useI18n } from "./i18n";
 
-import {
-  initialClients,
-  initialDownloads,
-  initialQuestions,
-  initialReleases,
-  REPO_URL,
-  type Client,
-  type Download,
-  type Question,
-  type Release,
-} from "@/lib/portal-data";
-
+const key = "ykantor-demo-v1";
+const sessionKey = "ykantor-user";
 type Store = {
-  releases: Release[];
-  clients: Client[];
-  downloads: Download[];
-  questions: Question[];
-  addRelease: (version: string, noteId: string, noteEn: string) => void;
-  toggleClient: (id: string) => void;
-  recordDownload: (version: string, client: string) => void;
-  askQuestion: (subject: string, body: string, client: string) => void;
-  answerQuestion: (id: string, answer: string) => void;
+  data: PortalData;
+  user: User | undefined;
+  ready: boolean;
+  save: (changes: Partial<PortalData>) => void;
+  signIn: (id: string | null) => void;
+  reset: () => void;
 };
-
 const StoreContext = createContext<Store | null>(null);
 
-const today = () => new Date().toISOString().slice(0, 10);
-const newId = (prefix: string) => `${prefix}${Date.now()}`;
-
-// Demo data lives in memory for the visit: changes show across pages and reset on reload.
-export function PortalStoreProvider({ children }: { children: ReactNode }) {
-  const [releases, setReleases] = useState(initialReleases);
-  const [clients, setClients] = useState(initialClients);
-  const [downloads, setDownloads] = useState(initialDownloads);
-  const [questions, setQuestions] = useState(initialQuestions);
-
-  const value = useMemo<Store>(
-    () => ({
-      releases,
-      clients,
-      downloads,
-      questions,
-      addRelease: (version, noteId, noteEn) =>
-        setReleases((list) => [
-          {
-            version,
-            date: today(),
-            latest: true,
-            url: `${REPO_URL}/archive/refs/tags/${version}.zip`,
-            notes: [{ id: noteId, en: noteEn || noteId }],
-          },
-          ...list.map((r) => ({ version: r.version, date: r.date, url: r.url, notes: r.notes })),
-        ]),
-      toggleClient: (id) =>
-        setClients((list) => list.map((c) => (c.id === id ? { ...c, active: !c.active } : c))),
-      recordDownload: (version, client) =>
-        setDownloads((list) => [
-          { id: newId("d"), client, version, date: today(), system: "Web", mine: true },
-          ...list,
-        ]),
-      askQuestion: (subject, body, client) =>
-        setQuestions((list) => [{ id: newId("q"), client, subject, body, date: today(), mine: true }, ...list]),
-      answerQuestion: (id, answer) =>
-        setQuestions((list) => list.map((q) => (q.id === id ? { ...q, answer } : q))),
-    }),
-    [releases, clients, downloads, questions],
+export function PortalStoreProvider({
+  children,
+  today: initialDate,
+}: {
+  children: ReactNode;
+  today: string;
+}) {
+  const { t } = useI18n();
+  const [data, setData] = useState(() => seed(initialDate));
+  const [session, setSession] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [problem, setProblem] = useState<"invalid" | "storage" | null>(null);
+  useEffect(() => {
+    function load() {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) setData(dataSchema.parse(JSON.parse(raw)));
+        else {
+          const fresh = seed(initialDate);
+          localStorage.setItem(key, JSON.stringify(fresh));
+          setData(fresh);
+        }
+        setSession(sessionStorage.getItem(sessionKey));
+        setProblem(null);
+      } catch (error) {
+        setProblem(error instanceof DOMException ? "storage" : "invalid");
+      } finally {
+        setReady(true);
+      }
+    }
+    load();
+    function sync(event: StorageEvent) {
+      if (event.key === key || event.key === null) load();
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [initialDate]);
+  const user = data.users.find((u) => u.id === session && u.active);
+  useEffect(() => {
+    if (ready && session && !user) {
+      setSession(null);
+      try {
+        sessionStorage.removeItem(sessionKey);
+      } catch {
+        setProblem("storage");
+      }
+    }
+  }, [ready, session, user]);
+  function signIn(id: string | null) {
+    setSession(id);
+    try {
+      if (id) sessionStorage.setItem(sessionKey, id);
+      else sessionStorage.removeItem(sessionKey);
+    } catch {
+      setProblem("storage");
+    }
+  }
+  function save(changes: Partial<PortalData>) {
+    const next = { ...data, ...changes };
+    setData(next);
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      setProblem(null);
+    } catch {
+      setProblem("storage");
+    }
+  }
+  function reset() {
+    signIn(null);
+    save(seed(today()));
+    toast.info(t("Data demo direset.", "Demo data reset."));
+  }
+  if (problem === "invalid")
+    return (
+      <div className="mx-auto max-w-md p-10" role="alert">
+        <p>
+          {t(
+            "Data demo tidak dapat dibaca. Reset akan menghapus perubahan lokal.",
+            "Cannot read demo data. Resetting will erase local changes.",
+          )}
+        </p>
+        <button
+          className="mt-4 text-primary"
+          onClick={() => {
+            if (window.confirm(t("Reset data demo?", "Reset demo data?"))) reset();
+          }}
+        >
+          Reset demo
+        </button>
+      </div>
+    );
+  return (
+    <StoreContext.Provider value={{ data, user, ready, save, signIn, reset }}>
+      {problem === "storage" && (
+        <p role="alert" className="bg-primary p-3 text-center text-primary-foreground">
+          {t(
+            "Penyimpanan tidak tersedia. Perubahan bisa hilang saat dimuat ulang.",
+            "Storage unavailable. Changes may be lost on refresh.",
+          )}
+        </p>
+      )}
+      {children}
+    </StoreContext.Provider>
   );
-
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
-
-export function usePortal(): Store {
-  const value = useContext(StoreContext);
-  if (!value) throw new Error("usePortal must be used inside PortalStoreProvider");
-  return value;
+export function usePortal() {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error("Missing PortalStoreProvider");
+  return store;
+}
+export function useAccount() {
+  const portal = usePortal();
+  if (!portal.user) throw new Error("Missing account boundary");
+  return { ...portal, user: portal.user };
 }

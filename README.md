@@ -24,6 +24,9 @@ Buka alamat localhost yang ditampilkan Vite. Bila Bun belum ada di PATH, gunakan
 `npx --yes bun install --frozen-lockfile` dan `npx --yes bun run dev`.
 Gunakan localhost atau HTTPS agar Web Crypto tersedia untuk registrasi.
 Demo tidak memerlukan akun cloud, API berbayar, atau koneksi ke aplikasi desktop.
+File `.env` lokal diabaikan oleh Git. Jika memakai integrasi cloud opsional, atur
+variabel yang diperlukan di `.env` lokal atau pengaturan environment/Secrets pada host;
+jangan commit file atau nilai rahasianya.
 
 ```sh
 bun run build
